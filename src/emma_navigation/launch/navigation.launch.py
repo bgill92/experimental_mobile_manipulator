@@ -6,7 +6,7 @@ stack from nav2_bringup with config/nav2_params.yaml, and RViz. Send goals with 
 """
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -30,14 +30,15 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'map', default_value=PathJoinSubstitution([share, 'maps', 'FloorPlan201.yaml']),
             description='Map yaml for map_server; must match the scene and spawn pose'),
-        IncludeLaunchDescription(
+        # Scoped so the include's rviz:=false doesn't overwrite this file's rviz argument.
+        GroupAction([IncludeLaunchDescription(
             PathJoinSubstitution([sim_share, 'launch', 'sim.launch.py']),
             launch_arguments={
                 'headless': LaunchConfiguration('headless'),
                 'rviz': 'false',
                 'mujoco_model': LaunchConfiguration('mujoco_model'),
             }.items(),
-        ),
+        )]),
         IncludeLaunchDescription(
             PathJoinSubstitution([nav2_share, 'launch', 'bringup_launch.py']),
             launch_arguments={
